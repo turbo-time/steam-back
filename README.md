@@ -1,6 +1,8 @@
 # Steam Back
 
-Steam Back is an independent Android 13+ accessibility helper for the Steam Mobile app. The source is licensed under [Apache 2.0](LICENSE).
+Steam Back is an independent Android 13+ accessibility helper for the Steam Mobile app. The app is licensed under the [MIT License](LICENSE).
+
+The bundled Gradle Wrapper scripts and JAR are distributed under [Apache 2.0](gradle/wrapper/LICENSE).
 
 ## Try it
 
