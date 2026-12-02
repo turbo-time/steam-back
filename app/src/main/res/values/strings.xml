@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Steam Back</string>
+    <string name="accessibility_description">Checks for Steam’s Back arrow when you press Android Back in Steam. On Android 14 and later it can check the visible arrow in Steam’s window. The check stays on your device.</string>
+    <string name="setup_intro">Android Back activates Steam’s Back arrow when it’s visible.</string>
+    <string name="service_enabled">Accessibility service is on</string>
+    <string name="service_disabled">Accessibility service is off</string>
+    <string name="open_accessibility">Open Accessibility settings</string>
+    <string name="result_none">Last press in Steam hasn’t been checked yet.</string>
+    <string name="result_accessibility">Last press activated Steam’s Back control.</string>
+    <string name="result_shape">Last press found a Back arrow and sent a tap.</string>
+    <string name="result_no_arrow">Last press found no confirmed Back arrow.</string>
+    <string name="result_capture_unavailable">Last press couldn’t verify the visible arrow.</string>
+</resources>

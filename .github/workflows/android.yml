@@ -1,0 +1,101 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17.0.17+10'
+      - name: Install Android SDK packages
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Test Back control detection
+        run: |
+          test_dir="$(mktemp -d)"
+          javac -d "$test_dir" \
+            app/src/main/java/org/steamback/helper/BackControlRules.java \
+            app/src/main/java/org/steamback/helper/BackChevron.java \
+            tests/BackControlRulesTest.java tests/BackChevronTest.java
+          java -cp "$test_dir" org.steamback.helper.BackControlRulesTest
+          java -Djava.awt.headless=true -cp "$test_dir" org.steamback.helper.BackChevronTest
+      - name: Assemble unsigned release
+        run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Read APK version
+        id: version
+        run: |
+          version="$(sed -nE 's/^[[:space:]]*versionName = "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' app/build.gradle.kts)"
+          test -n "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steam-back-unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish signed APK
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, 'Release-APK:')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: steam-back-unsigned
+          path: release-build
+      - name: Install APK signature tools
+        run: sdkmanager 'build-tools;35.0.0'
+      - name: Verify and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          release_apk="$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH" | sed -n 's/^Release-APK: //p')"
+          if [[ ! "$release_apk" =~ ^([a-f0-9]{40})[[:blank:]]([a-f0-9]{64})$ ]]; then
+            echo 'The Release-APK line must contain a Git blob SHA and an APK SHA-256.'
+            exit 1
+          fi
+          blob="${BASH_REMATCH[1]}"
+          checksum="${BASH_REMATCH[2]}"
+          apk="SteamBack-${VERSION}.apk"
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/$blob" --jq .content | base64 --decode > "$apk"
+          printf '%s  %s\n' "$checksum" "$apk" | sha256sum --check
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk"
+          python3 - release-build/app-release-unsigned.apk "$apk" <<'PY'
+          import re
+          import sys
+          from zipfile import ZipFile
+
+          signature = re.compile(r"META-INF/(?:MANIFEST\.MF|[^/]+\.(?:SF|RSA|DSA|EC))$")
+          with ZipFile(sys.argv[1]) as build, ZipFile(sys.argv[2]) as signed:
+              def payload(apk):
+                  return {name: apk.read(name) for name in apk.namelist() if not signature.fullmatch(name)}
+
+              if payload(build) != payload(signed):
+                  raise SystemExit("The signed APK payload differs from the CI build.")
+          PY
+          printf 'Signed Android APK built from commit %s.\n' "$GITHUB_SHA" > release-notes.md
+          gh release create "v$VERSION" "$apk#Steam Back Android APK" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Steam Back $VERSION" --notes-file release-notes.md

@@ -23,6 +23,8 @@ Android may require **Allow restricted settings** in the helper's App info befor
 
 Use Android Studio, or install JDK 17 and Android SDK Platform 35 and run `./gradlew assembleDebug`. The APK will be under `app/build/outputs/apk/debug/`.
 
+GitHub Actions runs the detector checks and builds an unsigned release APK on pushes to `main` and on pull requests.
+
 The checks in `tests` exercise the Back selector and the chevron detector without an Android device. From the project directory, run them with a JDK:
 
 ```sh
@@ -34,3 +36,9 @@ javac -d /tmp/steam-back-tests \
 java -cp /tmp/steam-back-tests org.steamback.helper.BackControlRulesTest
 java -cp /tmp/steam-back-tests org.steamback.helper.BackChevronTest
 ```
+
+## Releases
+
+Run `./gradlew :app:assembleRelease` with the same JDK and SDK versions as CI and sign the resulting APK with the existing release key. The signing key stays outside the repository.
+
+Upload the signed APK as a Git blob and add a `Release-APK: <blob-sha> <apk-sha256>` line to the release commit message on `main`. The release job verifies the signed APK against the CI build and publishes it with a tag that matches the app version.
