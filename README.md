@@ -10,7 +10,7 @@ The bundled Gradle Wrapper scripts and JAR are distributed under [Apache 2.0](gr
 2. Tap **Open Accessibility settings**, select **Steam Back** in the list of installed services, and turn it on.
 3. Open Steam and press Android Back on a page with a working in-app Back arrow. Use Home or Recent apps to leave Steam.
 
-Android may require **Allow restricted settings** in the helper's App info before a sideloaded accessibility service can be enabled. Only grant the service access if you intend to test it.
+If Android shows **Restricted setting**, tap **Open Steam Back app info** on the setup screen. You can also go to **Settings → Apps → Steam Back**, using **See all apps** if needed. In App info, tap **More options (⋮) → Allow restricted settings** and follow Android’s prompts. Then return to **Open Accessibility settings** to turn on Steam Back. [Android Help](https://support.google.com/android/answer/12623953)
 
 ## Behavior and limits
 

@@ -2,8 +2,11 @@ package org.steamback.helper;
 
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.View;
@@ -17,6 +20,7 @@ import android.widget.TextView;
 
 public final class SetupActivity extends Activity {
     private TextView serviceStatus;
+    private LinearLayout setupHelp;
     private TextView lastResult;
 
     @Override
@@ -45,6 +49,28 @@ public final class SetupActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         content.addView(settings);
 
+        setupHelp = new LinearLayout(this);
+        setupHelp.setOrientation(LinearLayout.VERTICAL);
+        content.addView(setupHelp);
+        addText(setupHelp, R.string.accessibility_setup_help, 15, 8);
+
+        TextView restrictedHeading = addText(setupHelp, R.string.restricted_setup_heading, 17, 24);
+        restrictedHeading.setTypeface(restrictedHeading.getTypeface(), Typeface.BOLD);
+        restrictedHeading.setAccessibilityHeading(true);
+        addText(setupHelp, R.string.restricted_setup_help, 15, 8);
+
+        Button appInfo = new Button(this);
+        appInfo.setText(R.string.open_app_info);
+        appInfo.setOnClickListener(view -> {
+            Uri packageUri = Uri.fromParts("package", getPackageName(), null);
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri));
+            } catch (ActivityNotFoundException e) {
+                appInfo.setVisibility(View.GONE);
+            }
+        });
+        setupHelp.addView(appInfo);
+
         lastResult = addText(content, R.string.result_none, 15, 20);
         setContentView(scroll);
     }
@@ -58,6 +84,7 @@ public final class SetupActivity extends Activity {
                 AccessibilityServiceInfo.FEEDBACK_ALL_MASK).stream()
                 .anyMatch(info -> service.equals(ComponentName.unflattenFromString(info.getId())));
         serviceStatus.setText(enabled ? R.string.service_enabled : R.string.service_disabled);
+        setupHelp.setVisibility(enabled ? View.GONE : View.VISIBLE);
         int result = SteamBackService.lastResult;
         lastResult.setText(result);
         lastResult.setVisibility(enabled && result != R.string.result_none ? View.VISIBLE : View.GONE);

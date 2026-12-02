@@ -6,6 +6,10 @@
     <string name="service_enabled">Accessibility service is on</string>
     <string name="service_disabled">Accessibility service is off</string>
     <string name="open_accessibility">Open Accessibility settings</string>
+    <string name="accessibility_setup_help">Select Steam Back and turn it on. Look under Installed apps or Downloaded apps if needed.</string>
+    <string name="restricted_setup_heading">If Android shows “Restricted setting”</string>
+    <string name="restricted_setup_help">1. Go to Settings → Apps → Steam Back. Select See all apps first if needed.\n2. Tap More options (⋮) → Allow restricted settings and follow Android’s prompts.\n3. Return here, open Accessibility settings, and turn on Steam Back.</string>
+    <string name="open_app_info">Open Steam Back app info</string>
     <string name="result_none">Last press in Steam hasn’t been checked yet.</string>
     <string name="result_accessibility">Last press activated Steam’s Back control.</string>
     <string name="result_shape">Last press found a Back arrow and sent a tap.</string>
