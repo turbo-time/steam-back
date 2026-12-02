@@ -18,4 +18,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    buildTypes {
+        release {
+            // CI compares the signed payload against a build in a separate checkout.
+            vcsInfo.include = false
+        }
+    }
 }
